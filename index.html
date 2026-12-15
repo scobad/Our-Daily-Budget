@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Budget — Launch Checking</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #3b82f6;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --border: #334155;
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  /* Loading screen */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: opacity 0.6s ease, visibility 0.6s;
+  }
+  #loader.hide { opacity: 0; visibility: hidden; }
+  .goat {
+    font-size: 6rem;
+    animation: dance 0.6s infinite alternate ease-in-out;
+    filter: drop-shadow(0 0 20px rgba(59,130,246,0.5));
+  }
+  @keyframes dance {
+    0% { transform: rotate(-15deg) translateY(0); }
+    100% { transform: rotate(15deg) translateY(-20px); }
+  }
+  .loader-text {
+    margin-top: 20px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+  /* Who are you modal */
+  #who {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.95);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+  }
+  #who.show { display: flex; }
+  .who-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 40px 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    max-width: 320px;
+  }
+  .who-card h2 { margin: 0 0 8px; font-size: 1.5rem; }
+  .who-card p { color: var(--text-muted); margin: 0 0 24px; }
+  .who-btns { display: flex; gap: 12px; }
+  .who-btns button {
+    flex: 1;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--accent);
+    color: white;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .who-btns button:hover { transform: translateY(-2px); background: #2563eb; }
+  .who-btns button.amanda { background: #ec4899; }
+  .who-btns button.amanda:hover { background: #db2777; }
+  /* Main content */
+  .container { max-width: 840px; margin: 0 auto; padding: 32px 20px; }
+  header { margin-bottom: 24px; }
+  .greeting {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+    background: linear-gradient(90deg, #f8fafc, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 0 0 8px;
+  }
+  .sub { color: var(--text-muted); font-size: 1rem; font-weight: 500; }
+  .goat-note {
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    color: var(--accent-light, #93c5fd);
+  }
+  .over-banner {
+    background: linear-gradient(90deg, #ef4444, #dc2626);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    font-weight: 600;
+    display: none;
+  }
+  .gauge-section {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .gauge-wrap { position: relative; height: 180px; margin: 10px 0 20px; }
+  .gauge {
+    width: 320px;
+    height: 160px;
+    border-radius: 160px 160px 0 0;
+    background: conic-gradient(from 180deg, #10b981 0deg, #3b82f6 70deg, #f59e0b 110deg, #ef4444 180deg);
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+  .gauge-inner {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 230px;
+    height: 115px;
+    background: var(--card);
+    border-radius: 115px 115px 0 0;
+  }
+  .needle {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 5px;
+    height: 125px;
+    background: linear-gradient(to top, #f8fafc, #cbd5e1);
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(-90deg);
+    border-radius: 3px;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .needle::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 18px;
+    background: #f8fafc;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--card);
+  }
+  .spent-label {
+    text-align: center;
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-top: -20px;
+  }
+  .remaining { text-align: center; color: var(--text-muted); font-size: 1.1rem; font-weight: 500; }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .tile {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    transition: transform 0.2s;
+  }
+  .tile:hover { transform: translateY(-3px); }
+  .tile h3 {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tile .amt { font-size: 1.5rem; font-weight: 700; }
+  .table-wrap {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 14px 18px; font-size: 0.95rem; }
+  th { background: #0f172a; font-weight: 600; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+  .footer { margin-top: 32px; font-size: 0.85rem; color: var(--text-muted); text-align: center; }
+  @media (max-width: 640px) {
+    .greeting { font-size: 1.4rem; }
+    h1 { font-size: 1.6rem; }
+    .spent-label { font-size: 2.5rem; }
+    .gauge { width: 260px; height: 130px; }
+    .gauge-inner { width: 180px; height: 90px; }
+    .goat { font-size: 5rem; }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- Loading screen -->
+<div id="loader">
+  <div class="goat">🐐</div>
+  <div class="loader-text">Loading the herd…</div>
+</div>
+
+<!-- Who are you -->
+<div id="who">
+  <div class="who-card">
+    <h2>Who's this?</h2>
+    <p>We'll remember on this device</p>
+    <div class="who-btns">
+      <button onclick="setUser('Scott')">Scott</button>
+      <button class="amanda" onclick="setUser('Amanda')">Amanda</button>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="app" style="display:none;">
+  <header>
+    <div class="greeting" id="greeting"></div>
+    <h1>Weekly Budget</h1>
+    <div class="sub">Launch Checking ••••0090 · Week of Wed Dec 10 – Tue Dec 16, 2026</div>
+  </header>
+  <div class="goat-note" id="goatNote"></div>
+  <div class="over-banner" id="over">Over budget this week</div>
+  <div class="gauge-section">
+    <div class="gauge-wrap">
+      <div class="gauge">
+        <div class="gauge-inner"></div>
+        <div class="needle" id="needle"></div>
+      </div>
+    </div>
+    <div class="spent-label" id="spentLabel">$0.00</div>
+    <div class="remaining" id="remaining">$1,000.00 remaining of $1,000</div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Name</th><th>Category</th><th>Amount</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:32px;">No spending transactions this week</td></tr></tbody>
+    </table>
+  </div>
+  <div class="footer">Generated Dec 15, 2026 · Credits ignored · Weekly cap $1,000 · 🐐 Powered by the herd</div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
+
+  const goats = ["Jewel", "Opal", "Pearl", "Goldie", "Flint"];
+  const goatMessages = [
+    "Jewel says hi from the pasture 🐐",
+    "Opal is judging your spending from the barn",
+    "Pearl demands more hay budget",
+    "Goldie approves of under-budget weeks",
+    "Flint is plotting his next escape"
+  ];
+
+  function getGreeting(name) {
+    const h = new Date().getHours();
+    let time = "Hello";
+    if (h < 12) time = "Good morning";
+    else if (h < 17) time = "Good afternoon";
+    else time = "Good evening";
+    return `${time}, ${name}`;
+  }
+
+  function setUser(name) {
+    localStorage.setItem('budgetUser', name);
+    document.getElementById('who').classList.remove('show');
+    showApp(name);
+  }
+
+  function showApp(name) {
+    document.getElementById('greeting').textContent = getGreeting(name);
+    const idx = Math.floor(Math.random() * goats.length);
+    document.getElementById('goatNote').textContent = goatMessages[idx];
+    document.getElementById('app').style.display = 'block';
+  }
+
+  // Loader then check user
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+    const saved = localStorage.getItem('budgetUser');
+    if (saved) {
+      showApp(saved);
+    } else {
+      document.getElementById('who').classList.add('show');
+    }
+  }, 1800);
+
+  // Budget data
+  const SEED = [];
+  const CAP = 1000;
+  const cats = ["Wholesale Clubs","Fuel","Uber/Dining Out","Groceries","Amazon/Online","Animals","Misc"];
+  const spent = SEED.reduce((s,t)=>s+t.amount,0);
+  const pct = Math.min(spent / CAP, 1);
+  document.getElementById("spentLabel").textContent = "$" + spent.toFixed(2);
+  document.getElementById("remaining").textContent = "$" + (CAP - spent).toFixed(2) + " remaining of $" + CAP.toLocaleString();
+  document.getElementById("needle").style.transform = `translateX(-50%) rotate(${-90 + pct * 180}deg)`;
+  if (spent > CAP) document.getElementById("over").style.display = "block";
+  const tiles = document.getElementById("tiles");
+  cats.forEach(c => {
+    const amt = SEED.filter(t=>t.cat===c).reduce((s,t)=>s+t.amount,0);
+    tiles.innerHTML += `<div class="tile"><h3>${c}</h3><div class="amt">$${amt.toFixed(2)}</div></div>`;
+  });
+</script>
+</body>
+</html>
