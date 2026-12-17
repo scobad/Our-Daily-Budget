@@ -32,6 +32,7 @@
     color: var(--text);
     min-height: 100vh;
   }
+  /* Loading screen */
   #loader {
     position: fixed;
     inset: 0;
@@ -60,6 +61,7 @@
     color: var(--text-muted);
     letter-spacing: 0.05em;
   }
+  /* Who are you modal */
   #who {
     position: fixed;
     inset: 0;
@@ -97,6 +99,7 @@
   .who-btns button:hover { transform: translateY(-2px); background: #2563eb; }
   .who-btns button.amanda { background: #ec4899; }
   .who-btns button.amanda:hover { background: #db2777; }
+  /* Main content */
   .container { max-width: 840px; margin: 0 auto; padding: 32px 20px; }
   header { margin-bottom: 24px; }
   .greeting {
@@ -122,7 +125,7 @@
     padding: 12px 16px;
     margin-bottom: 20px;
     font-size: 0.95rem;
-    color: #93c5fd;
+    color: var(--accent-light, #93c5fd);
   }
   .over-banner {
     background: linear-gradient(90deg, #ef4444, #dc2626);
@@ -240,10 +243,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+<!-- Loading screen -->
 <div id="loader">
   <div class="goat">🐐</div>
   <div class="loader-text">Loading the herd…</div>
 </div>
+
+<!-- Who are you -->
 <div id="who">
   <div class="who-card">
     <h2>Who's this?</h2>
@@ -254,6 +260,7 @@
     </div>
   </div>
 </div>
+
 <div class="container" id="app" style="display:none;">
   <header>
     <div class="greeting" id="greeting"></div>
@@ -276,15 +283,17 @@
   <div class="table-wrap">
     <table>
       <thead><tr><th>Date</th><th>Name</th><th>Category</th><th>Amount</th></tr></thead>
-      <tbody id="tbody"><tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:32px;">No spending transactions this week yet</td></tr></tbody>
+      <tbody id="tbody"><tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:32px;">No spending transactions this week</td></tr></tbody>
     </table>
   </div>
-  <div class="footer">Generated Dec 16, 2026 · Credits ignored · Weekly cap $1,000 · 🐐 Powered by the herd</div>
+  <div class="footer">Generated Dec 17, 2026 · Credits ignored · Weekly cap $1,000 · 🐐 Powered by the herd</div>
 </div>
+
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
   }
+
   const goats = ["Jewel", "Opal", "Pearl", "Goldie", "Flint"];
   const goatMessages = [
     "Jewel says hi from the pasture 🐐",
@@ -293,6 +302,7 @@
     "Goldie approves of under-budget weeks",
     "Flint is plotting his next escape"
   ];
+
   function getGreeting(name) {
     const h = new Date().getHours();
     let time = "Hello";
@@ -301,17 +311,21 @@
     else time = "Good evening";
     return `${time}, ${name}`;
   }
+
   function setUser(name) {
     localStorage.setItem('budgetUser', name);
     document.getElementById('who').classList.remove('show');
     showApp(name);
   }
+
   function showApp(name) {
     document.getElementById('greeting').textContent = getGreeting(name);
     const idx = Math.floor(Math.random() * goats.length);
     document.getElementById('goatNote').textContent = goatMessages[idx];
     document.getElementById('app').style.display = 'block';
   }
+
+  // Loader then check user
   setTimeout(() => {
     document.getElementById('loader').classList.add('hide');
     const saved = localStorage.getItem('budgetUser');
@@ -321,7 +335,12 @@
       document.getElementById('who').classList.add('show');
     }
   }, 1800);
-  const SEED = [];
+
+  // Budget data
+  const SEED = [
+    {date: "2026-12-17", name: "Aldi", cat: "Groceries", amount: 126.40},
+    {date: "2026-12-17", name: "Luznar Feed Mills", cat: "Animals", amount: 125.24}
+  ];
   const CAP = 1000;
   const cats = ["Wholesale Clubs","Fuel","Uber/Dining Out","Groceries","Amazon/Online","Animals","Misc"];
   const spent = SEED.reduce((s,t)=>s+t.amount,0);
@@ -335,6 +354,15 @@
     const amt = SEED.filter(t=>t.cat===c).reduce((s,t)=>s+t.amount,0);
     tiles.innerHTML += `<div class="tile"><h3>${c}</h3><div class="amt">$${amt.toFixed(2)}</div></div>`;
   });
+
+  // Populate table
+  const tbody = document.getElementById("tbody");
+  if (SEED.length > 0) {
+    tbody.innerHTML = "";
+    SEED.forEach(t => {
+      tbody.innerHTML += `<tr><td>${t.date}</td><td>${t.name}</td><td>${t.cat}</td><td>$${t.amount.toFixed(2)}</td></tr>`;
+    });
+  }
 </script>
 </body>
 </html>
