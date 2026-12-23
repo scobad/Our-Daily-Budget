@@ -32,7 +32,6 @@
     color: var(--text);
     min-height: 100vh;
   }
-  /* Loading screen */
   #loader {
     position: fixed;
     inset: 0;
@@ -61,7 +60,6 @@
     color: var(--text-muted);
     letter-spacing: 0.05em;
   }
-  /* Who are you modal */
   #who {
     position: fixed;
     inset: 0;
@@ -99,7 +97,6 @@
   .who-btns button:hover { transform: translateY(-2px); background: #2563eb; }
   .who-btns button.amanda { background: #ec4899; }
   .who-btns button.amanda:hover { background: #db2777; }
-  /* Main content */
   .container { max-width: 840px; margin: 0 auto; padding: 32px 20px; }
   header { margin-bottom: 24px; }
   .greeting {
@@ -243,13 +240,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<!-- Loading screen -->
 <div id="loader">
   <div class="goat">🐐</div>
   <div class="loader-text">Loading the herd…</div>
 </div>
-
-<!-- Who are you -->
 <div id="who">
   <div class="who-card">
     <h2>Who's this?</h2>
@@ -260,7 +254,6 @@
     </div>
   </div>
 </div>
-
 <div class="container" id="app" style="display:none;">
   <header>
     <div class="greeting" id="greeting"></div>
@@ -286,14 +279,12 @@
       <tbody id="tbody"><tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:32px;">No spending transactions this week</td></tr></tbody>
     </table>
   </div>
-  <div class="footer">Generated Dec 22, 2026 · Credits ignored · Weekly cap $1,000 · 🐐 Powered by the herd</div>
+  <div class="footer">Generated Dec 23, 2026 · Credits ignored · Weekly cap $1,000 · 🐐 Powered by the herd</div>
 </div>
-
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
   }
-
   const goats = ["Jewel", "Opal", "Pearl", "Goldie", "Flint"];
   const goatMessages = [
     "Jewel says hi from the pasture 🐐",
@@ -302,7 +293,6 @@
     "Goldie approves of under-budget weeks",
     "Flint is plotting his next escape"
   ];
-
   function getGreeting(name) {
     const h = new Date().getHours();
     let time = "Hello";
@@ -311,21 +301,17 @@
     else time = "Good evening";
     return `${time}, ${name}`;
   }
-
   function setUser(name) {
     localStorage.setItem('budgetUser', name);
     document.getElementById('who').classList.remove('show');
     showApp(name);
   }
-
   function showApp(name) {
     document.getElementById('greeting').textContent = getGreeting(name);
     const idx = Math.floor(Math.random() * goats.length);
     document.getElementById('goatNote').textContent = goatMessages[idx];
     document.getElementById('app').style.display = 'block';
   }
-
-  // Loader then check user
   setTimeout(() => {
     document.getElementById('loader').classList.add('hide');
     const saved = localStorage.getItem('budgetUser');
@@ -335,11 +321,10 @@
       document.getElementById('who').classList.add('show');
     }
   }, 1800);
-
-  // Budget data
   const SEED = [
+    {date: "2026-12-22", name: "Aunt Catfish's", cat: "Uber/Dining Out", amount: 122.43},
+    {date: "2026-12-22", name: "Amazon Marketplace", cat: "Amazon/Online", amount: 60.75},
     {date: "2026-12-21", name: "Amazon Marketplace", cat: "Amazon/Online", amount: 7.48},
-    {date: "2026-12-21", name: "Aunt Catfish's", cat: "Uber/Dining Out", amount: 97.43},
     {date: "2026-12-21", name: "Chewy.com", cat: "Animals", amount: 81.51},
     {date: "2026-12-21", name: "Trader Joe's", cat: "Groceries", amount: 44.11},
     {date: "2026-12-21", name: "Ninas Bubbly Bar", cat: "Uber/Dining Out", amount: 7.46},
@@ -351,7 +336,6 @@
     {date: "2026-12-20", name: "New Century Chinese Restaurant", cat: "Uber/Dining Out", amount: 74.36},
     {date: "2026-12-20", name: "Cost Plus World Market", cat: "Misc", amount: 73.15},
     {date: "2026-12-20", name: "U.S. Post Office", cat: "Misc", amount: 3.00},
-    {date: "2026-12-20", name: "Amazon Marketplace", cat: "Amazon/Online", amount: 60.75},
     {date: "2026-12-20", name: "Chili's", cat: "Uber/Dining Out", amount: 102.02},
     {date: "2026-12-20", name: "TJ Maxx", cat: "Misc", amount: 68.42},
     {date: "2026-12-20", name: "Playalinda Brewing Company", cat: "Uber/Dining Out", amount: 125.40},
@@ -374,8 +358,6 @@
     const amt = SEED.filter(t=>t.cat===c).reduce((s,t)=>s+t.amount,0);
     tiles.innerHTML += `<div class="tile"><h3>${c}</h3><div class="amt">$${amt.toFixed(2)}</div></div>`;
   });
-
-  // Populate table
   const tbody = document.getElementById("tbody");
   if (SEED.length > 0) {
     tbody.innerHTML = "";
